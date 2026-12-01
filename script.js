@@ -1,11 +1,18 @@
-import data from './plants.json' with {type: 'json'}
-let plants = JSON.parse(localStorage.getItem('arr')) || data.plants
+// import data from './plants.json' with {type: 'json'}
+async function getData(){
+    const response = fetch("./plants.json")
+    return (await response).json()
+}
+let response = await getData()
+let plants = JSON.parse(localStorage.getItem('arr')) || response.plants
+
+console.log(plants)
+const articlesArea = document.getElementById("articlesArea")
 function render(data){
-    const articlesArea = document.getElementById("articlesArea")
     articlesArea.replaceChildren()
     data.forEach(element => {
         //declaring card and its elements
-        const card = document.createElement('div')
+        const card = document.createElement('article')
         const image = document.createElement("img")
         const name = document.createElement("h3")
         const scieName = document.createElement('p')
@@ -14,6 +21,11 @@ function render(data){
         const watering = document.createElement('p')
         const quantity = document.createElement('p')
         const price = document.createElement('p')
+        const btnDiv = document.createElement('div')
+        const modifierBtn = document.createElement('button')
+        const supprimerBtn = document.createElement('button')
+        modifierBtn.id = "modifierBtn"
+        supprimerBtn.id = "supprimerBtn"     
         //adding content to the elements
         image.src =  element.image
         image.setAttribute('width', '150')
@@ -25,14 +37,20 @@ function render(data){
         watering.textContent = `Arrosage: ${element.watering}`
         quantity.textContent = `Quantité: ${element.quantity}`
         price.textContent = `Prix: ${element.price} MAD`
+        supprimerBtn.textContent = "supprimer"
+        modifierBtn.textContent = "modifier"
+        btnDiv.append(supprimerBtn, modifierBtn)
         //styling elements
         name.classList.add('font-bold', 'text-xl')
         price.classList.add('font-bold')
+        btnDiv.className = "flex justify-center items-center gap-2" 
+        modifierBtn.className = "bg-blue-500 border p-1 rounded-sm hover:cursor-pointer hover:bg-blue-600"
+        supprimerBtn.className = "bg-red-500 border p-1 rounded-sm hover:cursor-pointer hover:bg-red-600"
         //Styling the card (cardsArea already syled in html)
         card.className = "flex flex-col gap-2 border rounded-sm shadow-xl justify-center items-center p-4 bg-amber-700"
         //appending the children to the card then the card to the cardsArea
         card.append(image, name, scieName, category, exposition, 
-            watering, quantity, price)
+            watering, quantity, price, btnDiv)
         articlesArea.appendChild(card)
     })
 }
@@ -42,6 +60,7 @@ const ajouterForm = document.getElementById("ajouterForm")
 const ajouterBtn = document.getElementById("ajouterBtn")
 const ajouterDialog = document.getElementById("ajouterDialog")
 const annulerBtn = document.getElementById("annulerBtn")
+const submitBtn = document.getElementById("submitBtn")
 const inputName = document.getElementById("inputName")
 const inputNameScie = document.getElementById("inputNameScie")
 const inputCategory = document.getElementById("category")
@@ -57,8 +76,18 @@ const errExpositioin = document.getElementById("errExposition")
 const errWatering = document.getElementById("errWatering")
 const errQuantity = document.getElementById("errQuantity")
 const errPrix = document.getElementById("errPrix")
+let errsTable = [0, 0, 0, 0, 0, 0, 0]
 
 ajouterBtn.addEventListener("click", function() {
+    submitBtn.textContent = "Ajouter"
+    inputName.value = ""
+    inputNameScie.value = ""
+    inputCategory.value = ""
+    inputExposition.value = ""
+    inputWatering.value = ""
+    inputQuantity.value = ""
+    inputPrix.value = ""
+    inputImg.value = ""
     ajouterDialog.showModal()
 })
 annulerBtn.addEventListener('click', function(){
@@ -67,7 +96,6 @@ annulerBtn.addEventListener('click', function(){
 ajouterForm.addEventListener("submit", (e) => {
     e.preventDefault()
     const regexNom = /^[\p{L}\s'-]+$/u
-    let errsTable = [0, 0, 0, 0, 0, 0, 0]
     if(!regexNom.test(inputName.value) || inputName.value.trim() == ""){
         errsTable[0] = 1;
         errName.classList.remove("hidden")
@@ -125,23 +153,62 @@ ajouterForm.addEventListener("submit", (e) => {
         errPrix.classList.add("hidden")
     }
     if(!errsTable.includes(1)){
-        plants.unshift({
-            id: idPlant,
-            name: inputName.value,
-            scientificName: inputNameScie.value,
-            category: inputCategory.value,
-            exposition: inputExposition.value,
-            watering: inputWatering.value,
-            quantity: inputQuantity.value,
-            price: inputPrix.value,
-            image: inputImg.value
-        })
+        if(submitBtn.textContent == "Ajouter"){
+            plants.unshift({
+                id: idPlant,
+                name: inputName.value,
+                scientificName: inputNameScie.value,
+                category: inputCategory.value,
+                exposition: inputExposition.value,
+                watering: inputWatering.value,
+                quantity: inputQuantity.value,
+                price: inputPrix.value,
+                image: inputImg.value
+            })
+        }
+        if(submitBtn.textContent == "Modifier"){
+            let index = plants.findIndex(plant => plant.name == inputName.value)
+            plants.splice(index, 1, {
+                id: idPlant,
+                name: inputName.value,
+                scientificName: inputNameScie.value,
+                category: inputCategory.value,
+                exposition: inputExposition.value,
+                watering: inputWatering.value,
+                quantity: inputQuantity.value,
+                price: inputPrix.value,
+                image: inputImg.value
+            })
+        }
         localStorage.setItem('arr', JSON.stringify(plants))
         render(plants)
         ajouterDialog.close()
-        
     }
 })
 //
-console.log(plants);
+//modifier/supprimer element part
+articlesArea.addEventListener('click', (event) => {
+    if(event.target.tagName == "BUTTON"){
+        const parent = event.target.closest('article')
+        let index = plants.findIndex(plant => plant.name == parent.querySelector('h3').textContent.slice(5))
+        if(event.target.textContent == "modifier"){
+            inputName.value = plants[index].name
+            inputNameScie.value = plants[index].scientificName
+            inputCategory.value = plants[index].category
+            inputExposition.value = plants[index].exposition
+            inputWatering.value = plants[index].watering
+            inputQuantity.value = plants[index].quantity
+            inputPrix.value = plants[index].price
+            inputImg.value = plants[index].image
+            submitBtn.textContent = "Modifier"
+            ajouterDialog.showModal()
+        }
+        if(event.target.textContent == "supprimer"){
+            plants.splice(index, 1)
+        }
+        localStorage.setItem('arr', JSON.stringify(plants))
+        render(plants)
+    }
+})
+//
 render(plants)
