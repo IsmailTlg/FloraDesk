@@ -204,7 +204,18 @@ articlesArea.addEventListener('click', (event) => {
             ajouterDialog.showModal()
         }
         if(event.target.textContent == "supprimer"){
-            plants.splice(index, 1)
+            const confirmerDialog = document.getElementById("confirmerDialog")
+            confirmerDialog.showModal()
+            confirmerDialog.addEventListener('click', (event) => {
+                if(event.target.textContent == "Confirmer"){
+                    plants.splice(index, 1)
+                    render(plants)
+                    confirmerDialog.close()
+                }
+                if(event.target.textContent == "Annuler"){
+                    confirmerDialog.close()
+                }
+            })
         }
         localStorage.setItem('arr', JSON.stringify(plants))
         render(plants)
