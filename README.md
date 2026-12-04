@@ -127,21 +127,6 @@ Utilise [Open-Meteo](https://open-meteo.com/) (gratuit, sans clé API) :
 
 ---
 
-## 🐞 Bugs connus / améliorations à prévoir
-
-Quelques points repérés dans le code qui méritent d'être corrigés :
-
-1. **Valeur d'exposition `"o=Ombre"`** dans `crud.js` (validation) : faute de frappe, devrait être `"Ombre"`. Sinon la valeur « Ombre » est refusée.
-2. **Quantité et prix stockés en chaînes** : `inputQuantity.value` est une string, donc le total du tableau de bord peut concaténer au lieu d'additionner. Utiliser `Number(...)` ou `valueAsNumber`.
-3. **Identification par le nom** : modification et suppression retrouvent la plante via `plant.name` (et `idPlant` vaut toujours `1`). Deux plantes de même nom provoquent des conflits ; utiliser un `id` unique.
-4. **Écouteur de suppression empilé** : à chaque clic sur « supprimer », un nouvel écouteur est ajouté à `confirmerDialog`, ce qui peut supprimer plusieurs éléments. Utiliser `{ once: true }` ou un seul écouteur.
-5. **Tableau de bord non rafraîchi** après ajout/modification : appeler `renderTableauBord()` aussi dans ces cas.
-6. **Météo (`meteo.js`)** : `data.daily.temperature_2m_max` et `precipitation_probability_max` sont des **tableaux** ; comparer directement avec `>= 30` ne fonctionne pas. Utiliser par exemple `data.daily.temperature_2m_max[0]`. Ajouter aussi une gestion d'erreur si la ville n'est pas trouvée.
-7. **Recherche/filtre** : la recherche et le filtre ne se combinent pas (chacun repart de `plants`).
-8. **Tri `reverse()`** appliqué après tri : correct, mais l'ordre « desc » sans type de tri inverse simplement la liste.
-9. **Messages à corriger** : « AUCUN PLANTE TROUVEZ » → « AUCUNE PLANTE TROUVÉE », « Vitesse de vente » → « Vitesse du vent ».
-
----
 
 ## 🛠️ Technologies
 
