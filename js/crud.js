@@ -1,6 +1,7 @@
 // import data from './plants.json' with {type: 'json'}
+export {plants, render}
 async function getData(){
-    const response = fetch("./plants.json")
+    const response = fetch("data/plants.json")
     return (await response).json()
 }
 let response = await getData()
@@ -51,6 +52,14 @@ function render(data){
         //appending the children to the card then the card to the cardsArea
         card.append(image, name, scieName, category, exposition, 
             watering, quantity, price, btnDiv)
+        //adding mark for elements with stock lower than 5
+        if(element.quantity <=5){
+            const indicateur = document.createElement('p')
+            indicateur.textContent = "Stock Critique"
+            indicateur.classList.add("text-red-500", "text-xs", "bg-black", "p-2", "rounded-sm")
+            card.appendChild(indicateur)
+        }
+
         articlesArea.appendChild(card)
     })
 }
@@ -206,9 +215,12 @@ articlesArea.addEventListener('click', (event) => {
         if(event.target.textContent == "supprimer"){
             const confirmerDialog = document.getElementById("confirmerDialog")
             confirmerDialog.showModal()
+            console.log(index)
             confirmerDialog.addEventListener('click', (event) => {
                 if(event.target.textContent == "Confirmer"){
                     plants.splice(index, 1)
+                    localStorage.setItem('arr', JSON.stringify(plants))
+                    renderTableauBord()
                     render(plants)
                     confirmerDialog.close()
                 }
@@ -222,4 +234,20 @@ articlesArea.addEventListener('click', (event) => {
     }
 })
 //
+
+//Partie de Tableau de Bord
+function renderTableauBord(){
+    const nbrReference = document.getElementById("nbrReference")
+    const quantityEnStock = document.getElementById("quantityEnStock")
+    const valeurTotal = document.getElementById("valeurTotal")
+    nbrReference.textContent = plants.length + " Plantes"
+    quantityEnStock.textContent = plants.reduce((acc, current) => {
+        return acc + current.quantity
+    }, 0) + " Pieces"
+    valeurTotal.textContent = plants.reduce((acc, current) => {
+        return acc + (current.quantity * current.price)
+    }, 0) + " MAD"
+}
+//
+renderTableauBord()
 render(plants)
