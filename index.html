@@ -12,7 +12,7 @@
     <header class="flex bg-amber-700 p-4 shadow-xl flex-wrap justify-center gap-2">
         <a class="text-2xl font-bold" href="index.html">FloraDesk</a>
         <input type="text" id="searchBar" placeholder="Search..." class="border rounded-sm w-2/3 pl-2">
-        <button class="border px-4 rounded-sm hover:cursor-pointer hover:bg-amber-800">Filter</button>
+        <button id="filterBtn" class="border px-4 rounded-sm hover:cursor-pointer hover:bg-amber-800">Filter</button>
     </header>
     <main>
         <section class="flex justify-center flex-col items-center m-2">
@@ -145,6 +145,40 @@
                 </div>
             </div>
          </dialog>
+         <!-- Filtrage Dialog -->
+          <dialog id="filterDialog" class="fixed inset-0 m-auto w-1/4 p-6 rounded-sm shadow-2xl">
+            <div class="flex justify-center items items-center flex-col gap-4">
+                <select name="filterCategory" id="filterCategory" class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                    <option value="ALL" selected>Category (ALL)</option>
+                    <option value="Aromatique">Aromatique</option>
+                    <option value="Plante d'intérieur">Plante d'intérieur</option>
+                    <option value="Arbre fruitier">Arbre fruitier</option>
+                    <option value="Succulente">Succulente</option>
+                    <option value="Plante ornementale">Plante ornementale</option>
+                </select>
+    
+                <div class="flex justify-center items-center gap-4">
+                    <select name="filterType" id="filterType" class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                        <option value="noFilter" hidden selected>No Filter</option>
+                        <option value="parPrix">Par Prix</option>
+                        <option value="parQuantity">Par Quantity</option>
+                        <option value="parNom">Par Nom</option>
+                    </select>
+                    <select name="order" id="order" class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                        <option value="asc" selected>Ascendent</option>
+                        <option value="desc">Descendent</option>
+                    </select>
+                </div>
+                <div>
+                    <button id="annulerFilterBtn"
+                    class="border-2 p-2 mt-4 border-amber-700 rounded-sm hover:cursor-pointer hover:bg-gray-400"
+                    >Annuler</button>
+                    <button id="submitFilterBtn" 
+                    class="border p-2 mt-4 bg-amber-700 rounded-sm hover:cursor-pointer hover:bg-amber-800 px-4"
+                    >Filter</button>
+                </div>
+            </div>
+          </dialog>
     </main>
     <footer>
         <!-- add footer here later -->

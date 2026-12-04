@@ -1,5 +1,7 @@
 // import data from './plants.json' with {type: 'json'}
 export {plants, render}
+import { search } from "./search.js"
+import { filter } from "./filtrer.js"
 async function getData(){
     const response = fetch("data/plants.json")
     return (await response).json()
@@ -251,3 +253,6 @@ function renderTableauBord(){
 //
 renderTableauBord()
 render(plants)
+
+search()
+filter()
