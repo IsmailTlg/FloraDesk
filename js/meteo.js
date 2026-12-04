@@ -1,9 +1,19 @@
 import {cities} from "./cities.js"
 
-console.log(cities)
+const infoArea = document.getElementById("weatherInfo")
+const errApiSection = document.getElementById("weatherApiSection")
 async function getCityLocation(city){
-    const response = fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city},Morocco`)
-    return (await response).json()
+    try{
+        const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city},Morocco`)
+        if(!response.ok){
+            throw new Error("Http error: ", response.status)
+        }
+        return response.json()
+    }
+    catch(error){
+        console.log(error)
+    }
+    
 }
 
 async function getTemperature(city){

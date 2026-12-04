@@ -13,6 +13,14 @@ console.log(plants)
 const articlesArea = document.getElementById("articlesArea")
 function render(data){
     articlesArea.replaceChildren()
+    if(data.length == 0){
+        console.log("empty");
+        
+        const emptyMsg = document.createElement("p")
+        emptyMsg.textContent = 'AUCUN PLANTE TROUVEZ !'
+        emptyMsg.className = "md:text-7xl text-4xl flex justify-center items-center col-span-4 font-bold text-amber-600 w-full mt-8"
+        articlesArea.appendChild(emptyMsg)
+    }
     data.forEach(element => {
         //declaring card and its elements
         const card = document.createElement('article')
