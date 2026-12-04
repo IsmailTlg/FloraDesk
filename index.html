@@ -4,13 +4,187 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FloraDesk</title>
-    <link rel="stylesheet" href="output.css">
+    <link rel="stylesheet" href="css/output.css">
+    <script type="module" src="js/crud.js" defer></script>
+    <script type="module" src="js/meteo.js" defer></script>
 </head>
-<body>
+<body class="bg-[#F5F1E8]">
     <header class="flex bg-amber-700 p-4 shadow-xl flex-wrap justify-center gap-2">
         <a class="text-2xl font-bold" href="index.html">FloraDesk</a>
         <input type="text" id="searchBar" placeholder="Search..." class="border rounded-sm w-2/3 pl-2">
-        <button class="border px-4 rounded-sm hover:cursor-pointer hover:bg-amber-800">Filter</button>
+        <button id="filterBtn" class="border px-4 rounded-sm hover:cursor-pointer hover:bg-amber-800">Filter</button>
     </header>
+    <main>
+        <section id="weatherInfo" class="flex justify-center flex-col items-center m-2">
+            <select name="selectCity" id="selectCity">
+                <option value="" disabled hidden selected>Choisir ville</option>
+            </select>
+            <div class="w-2/3 mx-4 shadow-xl p-4">
+                <div class="flex justify-between flex-wrap">
+                    <p class="text-sm" id="cityLabel">----, Maroc</p>
+                    <p class="text-xs text-gray-600" id="timeLabel">Current Weather (XX:XX)</p>
+                </div>
+                <div class="grid gird-cols-1 lg:grid-cols-2 lg:grid-rows-2">
+                    <p id="tempLabel" class="row-span-2 flex items-center font-bold text-2xl lg:text-7xl">-- °C</p>
+                    <p id="venteLabel" class="flex items-center font-bold">Vitesse de vente: </p>
+                    <p id="rainLabel" class="flex items-center font-bold">précipitations: </p>
+                </div>
+                <p id="conseilLabel" >Conseil: .....</p>
+            </div>
+        </section>
+        <section id="errApiSection" class="flex justify-center flex-col items-center m-2">
+
+        </section>
+
+
+        <div class="flex justify-center">
+            <button id="ajouterBtn"
+                class="border p-2 mt-4 bg-amber-700 rounded-sm hover:cursor-pointer hover:bg-amber-800"
+            >Ajouter Nouvelle</button>
+        </div>
+        <section class="flex justify-center items-center flex-wrap">
+            <div class="border rounded-sm p-4 shadow-xl border-amber-500 m-4 font-bold text-xl text-center text-amber-800">
+                <h2>Nombre total des références: </h2>
+                <p id="nbrReference" class="mt-4"></p>
+            </div>
+            <div class="border rounded-sm p-4 shadow-xl border-amber-500 m-4 font-bold text-xl text-center text-amber-800">
+                <h2>Quantité globale en stock: </h2>
+                <p id="quantityEnStock" class="mt-4"></p>
+            </div>
+            <div class="border rounded-sm p-4 shadow-xl border-amber-500 m-4 font-bold text-xl text-center text-amber-800">
+                <h2>Valeur financière totale: </h2>
+                <p id="valeurTotal" class="mt-4"></p>
+            </div>
+        </section>
+        <section 
+            id="articlesArea"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 m-4"
+        >
+
+        </section>
+        <dialog id="ajouterDialog" 
+        class="fixed inset-0 m-auto w-2/3 p-6 rounded-sm shadow-2xl">
+            <form id="ajouterForm" class="flex flex-col gap-4 justify-between w-full">
+                <div>
+                    <input type="text" placeholder="Nom..." 
+                        id="inputName" 
+                        class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                    <p id="errName" class="text-xs hidden text-red-500 font-bold">Nom invalide</p>
+                </div>
+                <div>
+                    <input type="text" 
+                        placeholder="nom scientifique..." 
+                        id="inputNameScie" 
+                        class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                    <p id="errNameScie" class="text-xs hidden text-red-500 font-bold">Invalide Nom scientifique</p>
+                </div>
+                <div>
+                    <select name="category" 
+                        id="category" 
+                        class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500"
+                    >
+                        <option value="" hidden selected>Choisir Category...</option>
+                        <option value="Aromatique">Aromatique</option>
+                        <option value="Plante d'intérieur">Plante d'intérieur</option>
+                        <option value="Arbre fruitier">Arbre fruitier</option>
+                        <option value="Succulente">Succulente</option>
+                        <option value="Plante ornementale">Plante ornementale</option>
+                    </select>
+                    <p id="errCategory" class="text-xs hidden text-red-500 font-bold">Invalide Category</p>
+                </div>
+                <div>
+                    <select name="exposition" 
+                        id="exposition" 
+                        class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500"
+                    >
+                        <option value="" hidden selected>Choisir Exposition</option>
+                        <option value="Plein soleil">Plein soleil</option>
+                        <option value="Mi-ombre">Mi-ombre</option>
+                        <option value="Ombre">Ombre</option>
+                        <option value="Lumière indirecte">Lumière indirecte</option>
+                    </select>
+                    <p id="errExposition" class="text-xs hidden text-red-500 font-bold">Invalide Exposition</p>
+                </div>
+                <div>
+                    <select name="watering" 
+                        id="watering" 
+                        class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500"
+                    >
+                        <option value="" hidden selected>Choisir Watering</option>
+                        <option value="Fréquent">Fréquent</option>
+                        <option value="faible">faible</option>
+                        <option value="Modéré">Modéré</option>
+                    </select>
+                    <p id="errWatering" class="text-xs hidden text-red-500 font-bold">Invalide Watering</p>
+                </div>
+                <div>
+                    <input type="number" placeholder="Quantité..." id="inputQuantity" class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                    <p id="errQuantity" class="text-xs hidden text-red-500 font-bold">Invalide Quantity</p>
+                </div>
+                <div>
+                    <input type="number" placeholder="Prix..." id="inputPrix" class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                    <p id="errPrix" class="text-xs hidden text-red-500 font-bold">Invalide Prix</p>
+                </div>
+                <input type="url" id="inputImg" placeholder="lien d'image(optionnel)" class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                <div class="flex gap-4 justify-center items-center">
+                    <button type="button" id="annulerBtn" 
+                    class="border-2 p-2 mt-4 border-amber-700 rounded-sm hover:cursor-pointer hover:bg-gray-400"
+                    >Annuler</button>
+                    <button type="submit" id="submitBtn"
+                    class="border p-2 mt-4 bg-amber-700 rounded-sm hover:cursor-pointer hover:bg-amber-800"
+                    >Ajouter</button>
+                </div>
+            </form>
+        </dialog>
+        <!-- dialog pour confirmer supprimer -->
+         <dialog id="confirmerDialog"
+            class="fixed inset-0 m-auto p-4 rounded-sm shadow-xl"
+        >
+            <div class="flex justify-center items-center flex-col gap-4">
+                <p>Êtes-vous sûr de vouloir supprimer cette plante ?</p>
+                <div class="flex gap-4">
+                    <button id="abortSupp" class="border-2 p-2 mt-4 border-amber-700 rounded-sm hover:cursor-pointer hover:bg-gray-400">Annuler</button>
+                    <button id="confirmSupp" class="border p-2 mt-4 bg-amber-700 rounded-sm hover:cursor-pointer hover:bg-amber-800">Confirmer</button>
+                </div>
+            </div>
+         </dialog>
+         <!-- Filtrage Dialog -->
+          <dialog id="filterDialog" class="fixed inset-0 m-auto w-1/4 p-6 rounded-sm shadow-2xl">
+            <div class="flex justify-center items items-center flex-col gap-4">
+                <select name="filterCategory" id="filterCategory" class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                    <option value="ALL" selected>Category (ALL)</option>
+                    <option value="Aromatique">Aromatique</option>
+                    <option value="Plante d'intérieur">Plante d'intérieur</option>
+                    <option value="Arbre fruitier">Arbre fruitier</option>
+                    <option value="Succulente">Succulente</option>
+                    <option value="Plante ornementale">Plante ornementale</option>
+                </select>
+    
+                <div class="flex justify-center items-center gap-4">
+                    <select name="filterType" id="filterType" class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                        <option value="noFilter" hidden selected>No Filter</option>
+                        <option value="parPrix">Par Prix</option>
+                        <option value="parQuantity">Par Quantity</option>
+                        <option value="parNom">Par Nom</option>
+                    </select>
+                    <select name="order" id="order" class="px-2 w-full h-10 border-2 rounded-sm shadow-sm border-amber-500">
+                        <option value="asc" selected>Ascendent</option>
+                        <option value="desc">Descendent</option>
+                    </select>
+                </div>
+                <div>
+                    <button id="annulerFilterBtn"
+                    class="border-2 p-2 mt-4 border-amber-700 rounded-sm hover:cursor-pointer hover:bg-gray-400"
+                    >Annuler</button>
+                    <button id="submitFilterBtn" 
+                    class="border p-2 mt-4 bg-amber-700 rounded-sm hover:cursor-pointer hover:bg-amber-800 px-4"
+                    >Filter</button>
+                </div>
+            </div>
+          </dialog>
+    </main>
+    <footer>
+        <!-- add footer here later -->
+    </footer>
 </body>
 </html>
