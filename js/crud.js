@@ -223,26 +223,32 @@ articlesArea.addEventListener('click', (event) => {
             ajouterDialog.showModal()
         }
         if(event.target.textContent == "supprimer"){
-            const confirmerDialog = document.getElementById("confirmerDialog")
             confirmerDialog.showModal()
             console.log(index)
-            confirmerDialog.addEventListener('click', (event) => {
-                if(event.target.textContent == "Confirmer"){
-                    plants.splice(index, 1)
-                    localStorage.setItem('arr', JSON.stringify(plants))
-                    renderTableauBord()
-                    render(plants)
-                    confirmerDialog.close()
-                }
-                if(event.target.textContent == "Annuler"){
-                    confirmerDialog.close()
-                }
-            })
+            indexToDelete = index
         }
-        localStorage.setItem('arr', JSON.stringify(plants))
+        renderTableauBord()
         render(plants)
+        localStorage.setItem('arr', JSON.stringify(plants))
     }
 })
+let indexToDelete = null;
+const confirmerDialog = document.getElementById("confirmerDialog")
+confirmerDialog.addEventListener('click', (event) => {
+    if(event.target.textContent == "Confirmer"){
+        plants.splice(indexToDelete, 1)
+        localStorage.setItem('arr', JSON.stringify(plants))
+        renderTableauBord()
+        render(plants)
+        confirmerDialog.close()
+    }
+    if(event.target.textContent == "Annuler"){
+        confirmerDialog.close()
+    }
+})
+
+
+
 //
 
 //Partie de Tableau de Bord
