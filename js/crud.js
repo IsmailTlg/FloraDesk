@@ -15,7 +15,6 @@ function render(data){
     articlesArea.replaceChildren()
     if(data.length == 0){
         console.log("empty");
-        
         const emptyMsg = document.createElement("p")
         emptyMsg.textContent = 'AUCUN PLANTE TROUVEZ !'
         emptyMsg.className = "md:text-7xl text-4xl flex justify-center items-center col-span-4 font-bold text-amber-600 w-full mt-8"
@@ -232,7 +231,7 @@ articlesArea.addEventListener('click', (event) => {
         localStorage.setItem('arr', JSON.stringify(plants))
     }
 })
-let indexToDelete = null;
+let indexToDelete;
 const confirmerDialog = document.getElementById("confirmerDialog")
 confirmerDialog.addEventListener('click', (event) => {
     if(event.target.textContent == "Confirmer"){

@@ -1,9 +1,11 @@
 import {cities} from "./cities.js"
 
 const infoArea = document.getElementById("weatherInfo")
-const errApiSection = document.getElementById("weatherApiSection")
+const errMsg = document.getElementById("errMsg")
 async function getCityLocation(city){
     try{
+        infoArea.classList.remove("hidden")
+        errMsg.classList.add("hidden")
         const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city},Morocco`)
         if(!response.ok){
             throw new Error("Http error: ", response.status)
@@ -11,9 +13,19 @@ async function getCityLocation(city){
         return response.json()
     }
     catch(error){
-        console.log(error)
-    }
+        infoArea.classList.add("hidden")
+        errMsg.classList.remove("hidden")
+        if(error instanceof TypeError){
+            errMsg.textContent = "Network error"
+        }
+        if(error instanceof SyntaxError){
+            errMsg.textContent = "invalide JSON response"
+        }
+        else{
+            errMsg.textContent = error
+        }
     
+}
 }
 
 async function getTemperature(city){
